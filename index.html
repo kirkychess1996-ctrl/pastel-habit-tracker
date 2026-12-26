@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ff8fab">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pastel">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>Pastel - Habit Tracker</title>
+<style>
+:root {
+  --bg: #0e0e1a;
+  --card: rgba(30, 30, 50, 0.55);
+  --text: #ffffff;
+  --accent: #ff8fab;
+  --muted: #b8b8d0;
+  --glass: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.18);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image: 
+    radial-gradient(circle at 15% 25%, rgba(255, 143, 171, 0.15) 0%, transparent 45%),
+    radial-gradient(circle at 85% 65%, rgba(84, 224, 199, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(255, 159, 67, 0.1) 0%, transparent 40%),
+    radial-gradient(circle at 30% 70%, rgba(167, 139, 250, 0.1) 0%, transparent 40%);
+}
+.header {
+  text-align: center;
+  padding: 1.5rem 1rem 1rem;
+  background: linear-gradient(180deg, rgba(20,20,35,0.8) 0%, transparent 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.logo {
+  font-size: 2.2rem;
+  font-weight: 900;
+  letter-spacing: -1px;
+  background: linear-gradient(45deg, #ff8fab, #ff9f43, #54e0c7, #5dade2, #a78bfa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 2px 12px rgba(255,143,171,0.25);
+}
+.subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1rem 1rem;
+}
+.tab {
+  padding: 0.6rem 1.4rem;
+  border: none;
+  border-radius: 14px;
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+.tab.active {
+  background: linear-gradient(135deg, #ff8fab, #ff9f43);
+  color: white;
+  transform: translateY(-2px);
+  border-color: rgba(255,255,255,0.3);
+  box-shadow: 0 6px 20px rgba(255,143,171,0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+.container { max-width: 600px; margin: 0 auto; padding: 0 1rem 3rem; }
+.section { display: none; }
+.section.active { display: block; }
+.add-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+.add-form input {
+  flex: 1;
+  padding: 0.8rem 1rem;
+  border: none;
+  border-radius: 14px;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  color: white;
+  font-size: 1rem;
+  outline: none;
+}
+.add-form button {
+  padding: 0.8rem 1.2rem;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #54e0c7, #5dade2);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(84,224,199,0.3), inset 0 1px 0 rgba(255,255,255,0.25);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.goal-card {
+  background: var(--card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 18px;
+  padding: 1.2rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.1);
+  border: 1px solid var(--glass-border);
+  position: relative;
+}
+.goal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.8rem;
+}
+.goal-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.color-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.3);
+}
+.remove-btn {
+  background: #ff4757;
+  border: none;
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 0 3px 0 #c44545;
+}
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.day-label {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.day-btn {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: white;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1.5px solid rgba(255,255,255,0.25);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2), inset 0 1px 2px rgba(255,255,255,0.3), inset 0 -1px 2px rgba(0,0,0,0.08);
+  transition: all 0.25s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.day-btn.completed {
+  box-shadow: 0 0 24px currentColor, 0 6px 16px rgba(0,0,0,0.25), inset 0 1px 2px rgba(255,255,255,0.5);
+  transform: translateY(1px);
+  border-color: rgba(255,255,255,0.45);
+  background: linear-gradient(145deg, rgba(255,255,255,0.35), transparent 60%);
+}
+.day-btn.future {
+  opacity: 0.4;
+  cursor: not-allowed;
+  backdrop-filter: blur(4px);
+}
+.day-btn:active:not(.future) { 
+  transform: translateY(2px) scale(0.97); 
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: var(--card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 18px;
+  padding: 1.2rem;
+  text-align: center;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.1);
+  border: 1px solid var(--glass-border);
+}
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 900;
+  background: linear-gradient(45deg, #ff8fab, #ff9f43, #54e0c7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.stat-label { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+.export-btn {
+  width: 100%;
+  padding: 1rem;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #a78bfa, #5dade2);
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 6px 20px rgba(167,139,250,0.3), inset 0 1px 0 rgba(255,255,255,0.25);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.history-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+.goal-streaks {
+  margin-bottom: 1.5rem;
+}
+.goal-streak-item {
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.6rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+.history-item {
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 14px;
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+.fruit-emoji { font-size: 1.2rem; }
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 2rem;
+  font-style: italic;
+}
+/* Soft floating blocks background */
+.bg-blocks {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+.block {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  opacity: 0.15;
+  animation: float 20s linear infinite;
+}
+@keyframes float {
+  0% { transform: translateY(100vh) rotate(0deg); }
+  100% { transform: translateY(-100px) rotate(360deg); }
+}
+</style>
+</head>
+<body>
+<div class="bg-blocks" id="bgBlocks"></div>
+
+<div class="header">
+  <div class="logo">Pastel</div>
+  <div class="subtitle">Tracking app</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="tracker">Tracker</button>
+  <button class="tab" data-tab="analysis">Analysis</button>
+</div>
+
+<div class="container">
+  <div id="tracker" class="section active">
+    <form class="add-form" id="addForm">
+      <input type="text" id="goalInput" placeholder="New goal..." required maxlength="40">
+      <button type="submit">+ Add</button>
+    </form>
+    <div id="goalsList"></div>
+    <div id="emptyTracker" class="empty" style="display:none;">No goals yet. Add one to start tracking! ✨</div>
+  </div>
+
+  <div id="analysis" class="section">
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="goal-streaks" id="goalStreaks"></div>
+    <div id="emptyAnalysis" class="empty" style="display:none;">No history yet. Mark some days in the Tracker!</div>
+  </div>
+</div>
+
+<script>
+// Simple password gate
+const APP_PASSWORD = 'pastel2026';
+if (localStorage.getItem('pastel-unlocked') !== 'yes') {
+  const pw = prompt('Enter password to open the app:');
+  if (pw !== APP_PASSWORD) {
+    document.body.innerHTML = '<div style="text-align:center;padding:3rem;color:#ff8fab;font-family:sans-serif;"><h2>Access denied</h2><p>Wrong password.</p></div>';
+    throw new Error('locked');
+  }
+  localStorage.setItem('pastel-unlocked', 'yes');
+}
+</script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+const PASTEL_COLORS = ['#FF6B9D','#FF9F43','#54E0C7','#5DADE2','#A78BFA','#FF8FAB','#F9E547','#48DBFB','#FF7675','#55E6C1'];
+
+let goals = [];
+let data = {};
+
+function load() {
+  try {
+    const saved = localStorage.getItem('pastel-data');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      goals = parsed.goals || [];
+      data = parsed.data || {};
+    }
+  } catch(e) {}
+  render();
+}
+
+function save() {
+  localStorage.setItem('pastel-data', JSON.stringify({goals, data}));
+}
+
+function getLocalDateStr(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getWeekDates() {
+  const now = new Date();
+  const day = now.getDay();
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - ((day + 6) % 7));
+  const dates = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    dates.push(getLocalDateStr(d));
+  }
+  return dates;
+}
+
+function isFuture(dateStr) {
+  const today = getLocalDateStr(new Date());
+  return dateStr > today;
+}
+
+function getDayName(dateStr) {
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const d = new Date(dateStr + 'T12:00:00');
+  return days[(d.getDay() + 6) % 7];
+}
+
+function isFuture(dateStr) {
+  const today = new Date().toISOString().split('T')[0];
+  return dateStr > today;
+}
+
+function addGoal(name) {
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  const color = PASTEL_COLORS[goals.length % PASTEL_COLORS.length];
+  const startDate = getLocalDateStr(new Date());
+  goals.push({id, name: name.trim(), color, startDate});
+  data[id] = {};
+  save();
+  render();
+}
+
+function removeGoal(id) {
+  if (!confirm('Remove this goal and all its history?')) return;
+  goals = goals.filter(g => g.id !== id);
+  delete data[id];
+  save();
+  render();
+}
+
+function toggleDay(goalId, date) {
+  if (isFuture(date)) return;
+  if (!data[goalId]) data[goalId] = {};
+  data[goalId][date] = !data[goalId][date];
+  if (!data[goalId][date]) delete data[goalId][date];
+  save();
+  render();
+}
+
+function render() {
+  renderTracker();
+  renderAnalysis();
+}
+
+function renderTracker() {
+  const list = document.getElementById('goalsList');
+  const empty = document.getElementById('emptyTracker');
+  if (goals.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  const week = getWeekDates();
+  list.innerHTML = goals.map(g => `
+    <div class="goal-card" style="border-color: ${g.color}40">
+      <div class="goal-header">
+        <div class="goal-name">
+          <span class="color-dot" style="background:${g.color}"></span>
+          ${escapeHtml(g.name)}
+        </div>
+        <div style="display:flex;gap:0.4rem;align-items:center;">
+          <button class="remove-btn" onclick="removeGoal('${g.id}')">×</button>
+        </div>
+      </div>
+      <div class="week-grid">
+        ${week.map(d => `<div class="day-label">${getDayName(d)}</div>`).join('')}
+        ${week.map(d => {
+          const done = data[g.id]?.[d];
+          const fut = isFuture(d);
+          const beforeStart = g.startDate && d < g.startDate;
+          const disabled = fut || beforeStart;
+          let style = 'color: white; text-shadow: 0 1px 1px rgba(0,0,0,0.4);';
+          let extraClass = '';
+          if (done) {
+            style = `background: linear-gradient(145deg, ${g.color}ee, ${g.color}99); color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.6); box-shadow: 0 0 28px ${g.color}bb, 0 6px 18px rgba(0,0,0,0.22), inset 0 1px 2px rgba(255,255,255,0.55);`;
+            extraClass = 'completed';
+          } else if (beforeStart) {
+            style = `background: ${g.color}33; color: rgba(255,255,255,0.4); opacity: 0.5;`;
+            extraClass = 'before-start';
+          }
+          const click = disabled ? '' : `onclick="toggleDay('${g.id}','${d}')"`;
+          return `<button class="day-btn ${extraClass} ${fut?'future':''}" style="${style}" ${click}>${d.slice(8)}</button>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function getAllDates() {
+  const dates = new Set();
+  Object.values(data).forEach(days => Object.keys(days).forEach(d => dates.add(d)));
+  return Array.from(dates).sort().reverse();
+}
+
+function getStreaks(goalId) {
+  const dates = Object.keys(data[goalId] || {}).filter(d => data[goalId][d]).sort();
+  if (dates.length === 0) return { current: 0, longest: 0 };
+
+  // Longest streak
+  let longest = 1;
+  let currentRun = 1;
+  for (let i = 1; i < dates.length; i++) {
+    const prev = new Date(dates[i-1]);
+    const curr = new Date(dates[i]);
+    const diff = (curr - prev) / 86400000;
+    if (diff === 1) {
+      currentRun++;
+      longest = Math.max(longest, currentRun);
+    } else {
+      currentRun = 1;
+    }
+  }
+
+  // Current streak (consecutive ending today or yesterday)
+  const today = new Date().toISOString().split('T')[0];
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+  let current = 0;
+  let checkDate = data[goalId][today] ? today : (data[goalId][yesterday] ? yesterday : null);
+  if (checkDate) {
+    current = 1;
+    let d = new Date(checkDate);
+    while (true) {
+      d.setDate(d.getDate() - 1);
+      const ds = d.toISOString().split('T')[0];
+      if (data[goalId][ds]) current++;
+      else break;
+    }
+  }
+  return { current, longest };
+}
+
+function computeStats() {
+  const allDates = getAllDates();
+  let totalMarked = 0;
+  Object.values(data).forEach(days => {
+    totalMarked += Object.keys(days).length;
+  });
+  const today = new Date().toISOString().split('T')[0];
+  let totalPossible = 0;
+  if (allDates.length) {
+    const first = allDates[allDates.length - 1];
+    const daysDiff = Math.ceil((new Date(today) - new Date(first)) / 86400000) + 1;
+    totalPossible = daysDiff * goals.length;
+  }
+  const rate = totalPossible ? Math.round((totalMarked / totalPossible) * 100) : 0;
+  const allStreaks = goals.map(g => getStreaks(g.id));
+  const bestLongest = Math.max(0, ...allStreaks.map(s => s.longest));
+  const bestCurrent = Math.max(0, ...allStreaks.map(s => s.current));
+  return { totalMarked, rate, bestLongest, bestCurrent, goalsCount: goals.length, allStreaks };
+}
+
+function getGoalStats(goalId) {
+  const goal = goals.find(g => g.id === goalId);
+  if (!goal) return { total: 0, percent: 0, perfectWeeks: 0, monthPercent: 0, allDates: [] };
+  const days = data[goalId] || {};
+  const completedDates = Object.keys(days).filter(d => days[d]).sort();
+  const startDate = goal.startDate || (completedDates[0] || getLocalDateStr(new Date()));
+  const today = getLocalDateStr(new Date());
+
+  // Overall percent: completed days / days from start to today (inclusive)
+  const start = new Date(startDate + 'T12:00:00');
+  const end = new Date(today + 'T12:00:00');
+  const totalPossible = Math.max(1, Math.round((end - start) / 86400000) + 1);
+  const completed = completedDates.filter(d => d >= startDate && d <= today).length;
+  const percent = Math.min(100, Math.round((completed / totalPossible) * 100));
+
+  // Perfect weeks: only full weeks (Mon-Sun) that started on or after the goal's start date
+  let perfectWeeks = 0;
+  const weekMap = {};
+  completedDates.forEach(d => {
+    if (d < startDate) return;
+    const dt = new Date(d + 'T12:00:00');
+    const monday = new Date(dt);
+    monday.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
+    const key = monday.toISOString().split('T')[0];
+    weekMap[key] = (weekMap[key] || 0) + 1;
+  });
+  Object.entries(weekMap).forEach(([weekStart, count]) => {
+    if (count >= 7 && weekStart >= startDate) perfectWeeks++;
+  });
+
+  // This month percent (from start of month or goal start, whichever is later, through today)
+  const now = new Date();
+  const monthStartStr = getLocalDateStr(new Date(now.getFullYear(), now.getMonth(), 1));
+  const effectiveMonthStart = monthStartStr > startDate ? monthStartStr : startDate;
+  const monthStartDate = new Date(effectiveMonthStart + 'T12:00:00');
+  const todayDate = new Date(today + 'T12:00:00');
+  const monthPossible = Math.max(1, Math.round((todayDate - monthStartDate) / 86400000) + 1);
+  const monthCompleted = completedDates.filter(d => d >= effectiveMonthStart && d <= today).length;
+  const monthPercent = Math.min(100, Math.round((monthCompleted / monthPossible) * 100));
+
+  return { total: completed, percent, perfectWeeks, monthPercent, allDates: completedDates };
+}
+
+function renderAnalysis() {
+  const stats = computeStats();
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-value">${stats.goalsCount}</div><div class="stat-label">Active Goals</div></div>
+    <div class="stat-card"><div class="stat-value">${stats.totalMarked}</div><div class="stat-label">Total Completions</div></div>
+    <div class="stat-card"><div class="stat-value">${stats.bestCurrent}</div><div class="stat-label">Best Current Streak</div></div>
+    <div class="stat-card"><div class="stat-value">${stats.bestLongest}</div><div class="stat-label">Best Longest Streak</div></div>
+  `;
+
+  const streakContainer = document.getElementById('goalStreaks');
+  if (goals.length === 0) {
+    streakContainer.innerHTML = '';
+  } else {
+    streakContainer.innerHTML = '<h3 style="margin-bottom:0.8rem;font-size:1.1rem;">Goal Details</h3>' +
+      goals.map((g, i) => {
+        const s = stats.allStreaks[i];
+        const gs = getGoalStats(g.id);
+        return `<div class="goal-streak-item" style="flex-direction:column;align-items:stretch;gap:0.4rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:0.4rem;"><span class="color-dot" style="background:${g.color}"></span>${escapeHtml(g.name)}</div>
+            <select onchange="handleGoalMenu(this, '${g.id}')" style="background:var(--glass);color:white;border:1px solid var(--glass-border);border-radius:8px;padding:0.2rem 0.4rem;font-size:0.75rem;">
+              <option value="">⋯</option>
+              <option value="download">Download data</option>
+              <option value="history">View all history</option>
+            </select>
+          </div>
+          <div style="font-size:0.85rem;color:var(--muted);display:grid;grid-template-columns:1fr 1fr;gap:0.3rem;">
+            <div>Overall: ${gs.percent}%</div>
+            <div>This month: ${gs.monthPercent}%</div>
+            <div>Perfect weeks: ${gs.perfectWeeks}</div>
+            <div>Streaks: ${s.current} / ${s.longest}</div>
+          </div>
+        </div>`;
+      }).join('');
+  }
+
+  // Recent days list removed
+}
+
+function handleGoalMenu(sel, goalId) {
+  const val = sel.value;
+  sel.value = '';
+  if (val === 'download') downloadGoal(goalId);
+  if (val === 'history') showGoalHistory(goalId);
+}
+
+function downloadGoal(goalId) {
+  const goal = goals.find(g => g.id === goalId);
+  if (!goal) return;
+  const dates = Object.keys(data[goalId] || {}).sort();
+  const rows = [['Date', 'Completed']];
+  dates.forEach(d => rows.push([d, data[goalId][d] ? 'Yes' : 'No']));
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+  
+  // Mobile-friendly download
+  const filename = `${goal.name.replace(/[^a-z0-9]/gi, '_')}_data.csv`;
+  if (navigator.share && navigator.canShare) {
+    const file = new File([csv], filename, { type: 'text/csv' });
+    if (navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: goal.name + ' data' }).catch(() => {});
+      return;
+    }
+  }
+  // Fallback: data URL
+  const dataUrl = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => document.body.removeChild(a), 100);
+  // Also show a copyable version if download fails on some phones
+  setTimeout(() => {
+    if (confirm('If the file didn’t download, tap OK to see the data so you can copy it.')) {
+      const w = window.open('', '_blank');
+      if (w) {
+        w.document.write('<pre>' + csv.replace(/</g, '<') + '</pre>');
+        w.document.title = filename;
+      }
+    }
+  }, 500);
+}
+
+function showGoalHistory(goalId) {
+  const goal = goals.find(g => g.id === goalId);
+  if (!goal) return;
+  const dates = Object.keys(data[goalId] || {}).sort().reverse();
+  const text = dates.length ? dates.map(d => `${d}: ${data[goalId][d] ? 'Done' : 'Missed'}`).join('\n') : 'No data yet';
+  alert(`${goal.name} history:\n\n${text}`);
+}
+
+// Backup all data
+function backupData() {
+  const blob = new Blob([JSON.stringify({goals, data}, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pastel-backup.json';
+  a.click();
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, function(m) {
+    return {'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[m];
+  });
+}
+
+// Tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab).classList.add('active');
+  });
+});
+
+document.getElementById('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = document.getElementById('goalInput');
+  if (input.value.trim()) {
+    addGoal(input.value);
+    input.value = '';
+  }
+});
+
+
+// Background floating blocks
+function createBlocks() {
+  const container = document.getElementById('bgBlocks');
+  for (let i = 0; i < 15; i++) {
+    const b = document.createElement('div');
+    b.className = 'block';
+    b.style.left = Math.random()*100 + '%';
+    b.style.animationDuration = (15 + Math.random()*20) + 's';
+    b.style.animationDelay = (-Math.random()*20) + 's';
+    b.style.background = PASTEL_COLORS[Math.floor(Math.random()*PASTEL_COLORS.length)];
+    b.style.width = b.style.height = (12 + Math.random()*16) + 'px';
+    container.appendChild(b);
+  }
+}
+
+// PWA
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+// Morning reminder at 11am if yesterday not fully tracked
+async function checkMorningReminder() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'default') {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return;
+  }
+  if (Notification.permission !== 'granted') return;
+
+  const now = new Date();
+  const hour = now.getHours();
+  if (hour < 11) return; // only after 11am
+
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const yStr = yesterday.toISOString().split('T')[0];
+
+  const lastNotified = localStorage.getItem('pastel-last-notify');
+  if (lastNotified === yStr) return; // already notified for this day
+
+  const incomplete = goals.some(g => !data[g.id]?.[yStr]);
+  if (goals.length === 0 || !incomplete) return;
+
+  const n = new Notification('Pastel', {
+    body: 'You haven’t tracked yesterday’s goals yet. Open the app to mark them!',
+    icon: 'icons/icon-192.png',
+    tag: 'pastel-reminder'
+  });
+  n.onclick = () => { window.focus(); n.close(); };
+  localStorage.setItem('pastel-last-notify', yStr);
+}
+
+// Run check on load and when page becomes visible
+window.addEventListener('load', checkMorningReminder);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkMorningReminder();
+});
+
+// If the app stays open, also check around 11am
+function scheduleNextCheck() {
+  const now = new Date();
+  const next = new Date(now);
+  next.setHours(11, 0, 5, 0);
+  if (next <= now) next.setDate(next.getDate() + 1);
+  const ms = next - now;
+  setTimeout(() => {
+    checkMorningReminder();
+    scheduleNextCheck();
+  }, Math.min(ms, 2147483647)); // avoid overflow
+}
+scheduleNextCheck();
+
+load();
+createBlocks();
+</script>
+</body>
+</html>
